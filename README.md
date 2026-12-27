@@ -1,7 +1,7 @@
 # Snowman-MT660-V4-Linux-Display-Driver
-A lightweight Python-based Linux daemon, sleep hook, and GNOME Quick Settings integration to drive the digital LCD display on the Snowman MT660-V4 CPU cooler (VID: 1a2c, PID: 4984) on Ubuntu and Debian-based systems.
+A lightweight Python-based Linux daemon, sleep hook, and GNOME Quick Settings integration to drive the digital LCD on the Snowman MT660-V4 CPU cooler (VID: 1a2c, PID: 4984) on Ubuntu and Debian-based systems.
 
-![SNOWMAN-MT660-V4-Air-Cpu-Coole-PRODUCT.png](images/SNOWMAN-MT660-V4-Air-Cpu-Coole-PRODUCT.png)
+<img src="images/SNOWMAN-MT660-V4-Air-Cpu-Cooler-PRODUCT.png" width="400" alt="MT660-V4-Air-Cpu-Cooler"/>
 
 [MT660-V4-manual.pdf](images/MT660-V4-manual.pdf)
 
@@ -79,13 +79,11 @@ Every packet is a 64-byte array padded with trailing 0x00 bytes. Digits are enco
 
 |Byte Index	|Description	|Values / Encoding|
 | --- | --- | --- |
-|0	|Report ID	|0x07 |(Standard data update)|
+|0	|Report ID	|0x07 (Standard data update)|
 |1	|Temperature — Hundreds digit	|0 or 1 (e.g., 1 for 105°F)|
 |2	|Temperature — Tens digit	|0–9|
 |3	|Temperature — Ones digit	|0–9|
 |4	|Unit Bitmask Flags	|0x00 = °C + W|  
-xxx  
-yyy| 
 |||0x01 = °F + W| 
 |||0x10 = °C + % |
 |||0x11 = °F + %|
@@ -95,6 +93,7 @@ yyy|
 |8	|Display Control / Blanking	|0x00 = Normal operation|
 |||0x07 = Blank / Turn off LCD segments|
 |9–63	|Padding	|0x00|
+
 
 ### Example Packet
 ```text
@@ -195,35 +194,37 @@ sudo chmod +x /usr/lib/systemd/system-sleep/mt660-cooler
 
 You can toggle display modes directly from the GNOME Quick Settings panel using the Custom Command Toggle extension (custom-command-toggle@https://github.com):
 
-![extensionManager.png](images/extensionManager.png)
+<img src="images/extensionManager.png" width="400" alt="Extension Manager"/>  
 
-Browsing for new extensions:
+#### Browsing for new extensions:
 
-![CustomCommandToggle.png](images/CustomCommandToggle.png)
-
-The extension Manager with Custom Command Toggle installed:  
-
-![extensionManagerInstalled.png](images/extensionManagerInstalled.png)
-
-  
-Configuring the Custom Command Toggle:
-
-![CustomCommandToggleConfig.png](images/CustomCommandToggleConfig.png)
-
-Custom Command Toggle Settings:
-
-![CCToggleConfig.png](images/CCToggleConfig.png)
-
-Custom Command Toggle Settings: Adding a new button
-
-![CCToggleSettingsAddButton.png](images/CCToggleSettingsAddButton.png)
-
-Configuring a button:
-
-![CCToggleSettingsButton1Config.png](images/CCToggleSettingsButton1Config.png)
+<img src="images/CustomCommandToggle.png" width="400" alt="Extension Manager"/>  
 
 
-Configurations for the 4 buttons:
+#### The extension Manager with Custom Command Toggle installed:  
+
+<img src="images/extensionManagerInstalled.png" width="400" alt="Custom Command Toggle Installed"/>
+
+
+#### Configuring the Custom Command Toggle:  
+
+<img src="images/CustomCommandToggleConfig.png" width="400" alt="Custom Command Toggle Config"/>
+
+
+#### Custom Command Toggle Settings:  
+
+<img src="images/CCToggleConfig.png" width="400" alt="Custom Command Toggle Settings"/>
+
+#### Custom Command Toggle Settings: Adding a new button  
+
+<img src="images/CCToggleSettingsAddButton.png" width="400" alt="Custom Command Toggle Add Button"/>
+
+#### Configuring a button:  
+
+<img src="images/CCToggleSettingsButton1Config.png" width="400" alt="Button 1 Configuration"/>
+
+
+#### Configurations for the 4 buttons:
 
 |Button Name |Command On |Command Off |Suggested Icon |  
 | --- | --- | --- | -- |   
@@ -232,8 +233,8 @@ Configurations for the 4 buttons:
 |CPU/GPU SW	|/usr/local/bin/mt660_toggle.py source gpu	|/usr/local/bin/mt660_toggle.py source cpu|video-display-symbolic|
 |Cooler Hybrid	|/usr/local/bin/mt660_toggle.py source hybrid	|/usr/local/bin/mt660_toggle.py source cpu|sensors-temperature-symbolic|
 
-Buttons Installed:
-![ButtonsInstalled.png](images/ButtonsInstalled.png)
+#### Buttons Installed:  
+<img src="images/ButtonsInstalled.png" width="400" alt="Buttons Installed"/>
 
 ### Troubleshooting
 
@@ -244,12 +245,12 @@ Buttons Installed:
 
 ### Extras: How we get here
 
-When I searched github couldn't find any project supporting this cooler display.  
+When I searched GitHub couldn't find any project supporting this cooler display.  
 The most similar are:  
 - https://github.com/philling-dev/deepcool-digital-linux
 - https://github.com/moyunkz/ocypus-a40-digital-linux
 
-Snowman's official digital display software only supports Windows (.NET Framework 4.7.2+), so on Ubuntu you need to identify the cooler's USB Vendor/Product ID (VID:PID) and send CPU temperature/TDP packets to it via a small Python hidapi / pyusb service (or an existing open-source daemon like deepcool-digital-linux if it uses the same OEM HID controller)
+Snowman's official digital display software only supports Windows (.NET Framework 4.7.2+), so on Ubuntu you need to identify the cooler's USB Vendor/Product ID (VID:PID) and send CPU temperature/TDP packets to it via a small Python hidapi / pyusb service (or an existing open-source daemon like deepcool-digital-linux if it uses the same OEM HID controller).
 
 To identify the exact microcontroller inside your MT660-V4 display and give you the right driver or Python script, run these two commands in your Ubuntu terminal with the cooler's USB 2.0 cable plugged into F_USB:
 
@@ -321,7 +322,8 @@ See more details in [### "Gosth Typing"]
 
 Both hidraw2 (input0) and hidraw3 (input1) expose the exact same standard USB HID keyboard descriptor (65 bytes), which tells us exactly how this controller works:
 
-Because 1a2c:4984 declares no vendor-defined usage page—only a standard keyboard 1-byte Output Report (05 08 19 01 29 05 91 02, normally used for NumLock/CapsLock/ScrollLock LEDs) plus standard USB Control Transfers (SET_REPORT)—the Windows CPU TEMP Monitor app sends temperature and power packets using USB HID SET_REPORT control transfers (or Output reports) directly to 1a2c:4984.
+Because 1a2c:4984 declares no vendor-defined usage page—only a standard keyboard 1-byte Output Report (05 08 19 01 29 05 91 02, normally used for NumLock/CapsLock/ScrollLock LEDs) plus standard USB Control Transfers (SET_REPORT).  
+The Windows CPU TEMP Monitor app sends temperature and power packets using USB HID SET_REPORT control transfers (or Output reports) directly to 1a2c:4984.
 
 #### Capture One Packet on Windows With Wireshark + USBPcap
 
@@ -329,10 +331,14 @@ Because we already have the working Windows app (CPU TEMP Monitor), we can get t
 
 - Boot on Windows
 - Install Wireshark + USBPcap
-- Open Wireshark -> select USBPcap1 (or whichever root hub has 1a2c:4984):  ![wireshark-1.png](images/wireshark-1.png)
-- Filter by usb.idVendor == 0x1a2c (or usb.transfer_type == 0x01):  ![Wireshark-2.png](images/Wireshark-2.png)  
+- Open Wireshark -> select USBPcap1 (or whichever root hub has 1a2c:4984):  
+<img src="images/wireshark-1.png" width="400" alt="Wireshark Select USBPcap"/>
+
+- Filter by usb.idVendor == 0x1a2c (or usb.transfer_type == 0x01):  
+  <img src="images/wireshark-2.png" width="400" alt="Wireshark Capturing"/>
+
 - Capture 3 or 4 seconds of data and copy HID Data as a HEX Stream, the single 64-byte (or 8-byte) SET_REPORT request payload that the host sends every second.:   
-![wireshark-3.png](images/wireshark-3.png)
+  <img src="images/wireshark-3.png" width="400" alt="Wireshark Hex Copy"/>
 
 ```text
 HID DATA: 07000308000002040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
@@ -391,7 +397,8 @@ In our case, MT660-V4 identifies in lsusb as:
 Bus 001 Device 004: ID 1a2c:4984 China Resource Semico Co., Ltd USB Gaming Keyboard
 ```
 
-As soon as the device is enumerated by the USB, the firmware injects a quick sequence of keystrokes (shortcuts like Win + R in Windows or Ctrl + Alt + T Linux) to open the terminal/run and execute a command (e.g., `sudo`, `sudo` curl, wgetor ` PowerShellsudo`) that downloads and executes the firmware or main software directly from the internet.
+As soon as the device is enumerated by the USB, the firmware injects a quick sequence of keystrokes (shortcuts like Win + R in Windows or Ctrl + Alt + T Linux) to open the terminal/run and execute a command (e.g., `sudo`, `sudo` curl, wgetor ` PowerShellsudo`).  
+That downloads and executes the firmware or main software directly from the internet.
 
 The HID protocol sends physical key positions (US-ANSI standard by default), not ASCII characters. If the user's Linux is configured in ABNT2 , characters like /or :may be misspelled (e.g., :becomes Ç)
 
