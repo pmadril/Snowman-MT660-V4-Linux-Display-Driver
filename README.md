@@ -1,7 +1,13 @@
 # Snowman-MT660-V4-Linux-Display-Driver
 A lightweight Python-based Linux daemon, sleep hook, and GNOME Quick Settings integration to drive the digital LCD display on the Snowman MT660-V4 CPU cooler (VID: 1a2c, PID: 4984) on Ubuntu and Debian-based systems.
 
-This project attends the most fundamental reason of Open Source Software development: "Scratch your own itch". In the current times of AI, this has been made with the help of Gemini (free version). Specially, it helped to understand the communication process with the cooler display, and hack the byte format. Also wrote the Python code under my supervision. I'm a Java senior developer, not fluent in Python library ecosystem. Also helped with English, which is my third language.
+![SNOWMAN-MT660-V4-Air-Cpu-Coole-PRODUCT.png](images/SNOWMAN-MT660-V4-Air-Cpu-Coole-PRODUCT.png)
+
+[MT660-V4-manual.pdf](images/MT660-V4-manual.pdf)
+
+This project attends the most fundamental reason of Open Source Software development: "Scratch your own itch".  
+In the current times of AI, this has been made with the help of Gemini (free version). Specially, it helped to understand the communication process with the cooler display, and hack the byte format.  
+Also wrote the Python code under my supervision. I'm a Java senior developer, not fluent in Python library ecosystem and helped with English, which is my third language.
 
 
 ## ⚠️ Important Disclaimers
@@ -41,7 +47,22 @@ Snowman MT660-V4 cooler display shows Temperature in Celsius (°C) or Fahrenheit
   - `hidapi`
   - `psutil`
 
+## [TL;DR] Setup  
+Users can install or remove everything with few commands:  
+### Open a termminal, clone the repository and go into it
 
+```
+git clone https://github.com/pmadril/Snowman-MT660-V4-Linux-Display-Driver.git MT660-V4
+cd MT660-V4
+```
+### Run this two commands:
+```
+chmod +x install.sh
+sudo ./install.sh
+
+# To uninstall:
+sudo ./install.sh --uninstall
+```
 ## How It Works & USB Communication
 
 The Snowman MT660-V4 digital display connects to a motherboard internal USB 2.0 header and enumerates as a composite USB HID device (1a2c:4984, shared with Ocypus Digital hardware) exposing two HID interfaces:  
@@ -62,7 +83,7 @@ Every packet is a 64-byte array padded with trailing 0x00 bytes. Digits are enco
 |1	|Temperature — Hundreds digit	|0 or 1 (e.g., 1 for 105°F)|
 |2	|Temperature — Tens digit	|0–9|
 |3	|Temperature — Ones digit	|0–9|
-|4	|Unit Bitmask Flags	|0x00 = °C + W  
+|4	|Unit Bitmask Flags	|0x00 = °C + W|  
 xxx  
 yyy| 
 |||0x01 = °F + W| 
@@ -88,7 +109,7 @@ Where:
 
 The display shows 38° and 24W.
 
-## Installation & Setup (Ubuntu)
+## [Long Read] Installation & Setup (Ubuntu)
 
 ### 1. Install Dependencies
 
@@ -103,6 +124,7 @@ Create /etc/udev/rules.d/99-mt660-cooler.rules to grant hidraw access and preven
 sudo tee /etc/udev/rules.d/99-mt660-cooler.rules << 'EOF'
 SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1a2c", ATTRS{idProduct}=="4984", MODE="0666"
 ACTION=="add", SUBSYSTEM=="usb", ATTRS{idVendor}=="1a2c", ATTRS{idProduct}=="4984", TEST=="power/wakeup", ATTR{power/wakeup}="disabled"
+ACTION=="add", SUBSYSTEM=="input", ATTRS{idVendor}=="1a2c", ATTRS{idProduct}=="4984", ENV{LIBINPUT_IGNORE_DEVICE}="1"
 EOF
 
 sudo udevadm control --reload-rules && sudo udevadm trigger
@@ -173,16 +195,222 @@ sudo chmod +x /usr/lib/systemd/system-sleep/mt660-cooler
 
 You can toggle display modes directly from the GNOME Quick Settings panel using the Custom Command Toggle extension (custom-command-toggle@https://github.com):
 
+![extensionManager.png](images/extensionManager.png)
+
+Browsing for new extensions:
+
+![CustomCommandToggle.png](images/CustomCommandToggle.png)
+
+The extension Manager with Custom Command Toggle installed:  
+
+![extensionManagerInstalled.png](images/extensionManagerInstalled.png)
+
+  
+Configuring the Custom Command Toggle:
+
+![CustomCommandToggleConfig.png](images/CustomCommandToggleConfig.png)
+
+Custom Command Toggle Settings:
+
+![CCToggleConfig.png](images/CCToggleConfig.png)
+
+Custom Command Toggle Settings: Adding a new button
+
+![CCToggleSettingsAddButton.png](images/CCToggleSettingsAddButton.png)
+
+Configuring a button:
+
+![CCToggleSettingsButton1Config.png](images/CCToggleSettingsButton1Config.png)
+
+
+Configurations for the 4 buttons:
+
 |Button Name |Command On |Command Off |Suggested Icon |  
 | --- | --- | --- | -- |   
-|Display Temp in °F	|/usr/local/bin/mt660_toggle.py temp on	|/usr/local/bin/mt660_toggle.py temp off|sensors-temperature-symbolic  
-|Display Load in %	|/usr/local/bin/mt660_toggle.py metric on	|/usr/local/bin/mt660_toggle.py metric off|utilities-system-monitor-symbolic  
-|CPU/GPU SW	|/usr/local/bin/mt660_toggle.py source gpu	|/usr/local/bin/mt660_toggle.py source cpu|  
-|Cooler Hybrid	|/usr/local/bin/mt660_toggle.py source hybrid	|/usr/local/bin/mt660_toggle.py source cpu|  
+|Display Temp in °F	|/usr/local/bin/mt660_toggle.py temp on	|/usr/local/bin/mt660_toggle.py temp off|sensors-temperature-symbolic  |
+|Display Load in %	|/usr/local/bin/mt660_toggle.py metric on	|/usr/local/bin/mt660_toggle.py metric off|utilities-system-monitor-symbolic|  
+|CPU/GPU SW	|/usr/local/bin/mt660_toggle.py source gpu	|/usr/local/bin/mt660_toggle.py source cpu|video-display-symbolic|
+|Cooler Hybrid	|/usr/local/bin/mt660_toggle.py source hybrid	|/usr/local/bin/mt660_toggle.py source cpu|sensors-temperature-symbolic|
 
+Buttons Installed:
+![ButtonsInstalled.png](images/ButtonsInstalled.png)
 
 ### Troubleshooting
 
-• Display freezes or stops updating: Run sudo usbreset 1a2c:4984 and restart the service (sudo systemctl restart mt660-display.service). Ensure no other process is writing to HID Interface 1.
-• Watts always shows 00W: Verify /sys/class/powercap/intel-rapl/intel-rapl:0/energy_uj exists on your kernel and that mt660-display.service runs as root (required by Linux kernel RAPL security permissions).
-If you'd like, I can also generate a single install.sh setup script and a clean repository file tree (mt660_display.py, mt660_toggle.py, mt660_off.py, LICENSE) so users can clone and install your GitHub repo with one command.
+• Display freezes or stops updating: Run sudo usbreset 1a2c:4984 and restart the service (sudo systemctl restart mt660-display.service). Ensure no other process is writing to HID Interface 1.  
+
+• Watts always shows 00W: Verify /sys/class/powercap/intel-rapl/intel-rapl:0/energy_uj exists on your kernel and that mt660-display.service runs as root (required by Linux kernel RAPL security permissions).  
+
+
+### Extras: How we get here
+
+When I searched github couldn't find any project supporting this cooler display.  
+The most similar are:  
+- https://github.com/philling-dev/deepcool-digital-linux
+- https://github.com/moyunkz/ocypus-a40-digital-linux
+
+Snowman's official digital display software only supports Windows (.NET Framework 4.7.2+), so on Ubuntu you need to identify the cooler's USB Vendor/Product ID (VID:PID) and send CPU temperature/TDP packets to it via a small Python hidapi / pyusb service (or an existing open-source daemon like deepcool-digital-linux if it uses the same OEM HID controller)
+
+To identify the exact microcontroller inside your MT660-V4 display and give you the right driver or Python script, run these two commands in your Ubuntu terminal with the cooler's USB 2.0 cable plugged into F_USB:
+
+```bash
+lsusb
+```
+and
+
+```bash
+sudo dmesg | grep -iE "hid|usb" | tail -n 25
+```
+ #### Commands Output:
+```text
+$lsusb
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+...
+Bus 001 Device 004: ID 1a2c:4984 China Resource Semico Co., Ltd USB Gaming Keyboard
+...
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+```
+
+```text
+$sudo dmesg | grep -iE "hid|usb" | tail -n 25
+[ 5.410378] usb 1-10: Manufacturer: ITE Tech. Inc.
+...
+[ 7.529344] hid-generic 0003:1A2C:4984.0003: input,hidraw2: USB HID v1.10 Keyboard [SEMICO USB Gaming Keyboard ] on usb-0000:02:00.0-8/input0
+[ 7.529559] input: SEMICO USB Gaming Keyboard Consumer Control as /devices/pci0000:00/0000:00:01.2/0000:02:00.0/usb1/1-8/1-8:1.1/0003:1A2C:4984.0004/input/input5
+[ 7.580742] input: SEMICO USB Gaming Keyboard System Control as /devices/pci0000:00/0000:00:01.2/0000:02:00.0/usb1/1-8/1-8:1.1/0003:1A2C:4984.0004/input/input6
+[ 7.580837] input: SEMICO USB Gaming Keyboard Keyboard as /devices/pci0000:00/0000:00:01.2/0000:02:00.0/usb1/1-8/1-8:1.1/0003:1A2C:4984.0004/input/input8
+[ 7.580977] hid-generic 0003:1A2C:4984.0004: input,hiddev0,hidraw3: USB HID v1.10 Keyboard [SEMICO USB Gaming Keyboard ] on usb-0000:02:00.0-8/input1
+...
+```
+-------------
+In the dmesg output, 1a2c:4984 exposed two HID interfaces (hidraw2 and hidraw3, with hidraw3 being the custom HID report interface):
+
+```text
+hid-generic 0003:1A2C:4984.0004: input,hiddev0,hidraw3: USB HID v1.10 Keyboard [SEMICO USB Gaming Keyboard ] on usb-0000:02:00.0-8/input1
+```
+
+Let's inspect the HID report descriptor of 1a2c:4984 so we know the exact packet length and report ID it expects. 
+
+```bash
+sudo xxd /sys/class/hidraw/hidraw3/device/report_descriptor
+```
+
+Command output:
+```
+00000000: 0501 0906 a101 0507 19e0 29e7 1500 2501 ..........)...%.
+00000010: 7501 9508 8102 9501 7508 8101 9505 7501 u.......u.....u.
+00000020: 0508 1901 2905 9102 9501 7503 9101 9506 ....).....u.....
+00000030: 7508 1500 26ff 0005 0719 002a ff00 8100 u...&......*....
+
+```
+
+Look closely at that report_descriptor:  
+
+05 01 (Usage Page: Generic Desktop), 09 06 (Usage: Keyboard), a1 01 (Collection: Application)...  
+1a2c:4984 (SEMICO USB Gaming Keyboard) is actually a real keyboard
+
+#### Why hidraw3 Showed a Standard Keyboard Descriptor
+
+• The hex bytes 05 01 09 06 are the textbook USB HID descriptor for a standard PC keyboard (8 modifier keys + 6 keycodes + 5 LEDs).  
+
+Many Chinese budget digital coolers (including Snowman's display-100) are programmed at the factory to emulate a USB HID Keyboard (1a2c:4984)
+See more details in [### "Gosth Typing"]
+
+### How We Control MT660-V4 in Ubuntu
+#### How the display-100 (1a2c:4984) Protocol Works
+
+Both hidraw2 (input0) and hidraw3 (input1) expose the exact same standard USB HID keyboard descriptor (65 bytes), which tells us exactly how this controller works:
+
+Because 1a2c:4984 declares no vendor-defined usage page—only a standard keyboard 1-byte Output Report (05 08 19 01 29 05 91 02, normally used for NumLock/CapsLock/ScrollLock LEDs) plus standard USB Control Transfers (SET_REPORT)—the Windows CPU TEMP Monitor app sends temperature and power packets using USB HID SET_REPORT control transfers (or Output reports) directly to 1a2c:4984.
+
+#### Capture One Packet on Windows With Wireshark + USBPcap
+
+Because we already have the working Windows app (CPU TEMP Monitor), we can get the exact byte packet it sends to 1a2c:4984 in 60 seconds:  
+
+- Boot on Windows
+- Install Wireshark + USBPcap
+- Open Wireshark -> select USBPcap1 (or whichever root hub has 1a2c:4984):  ![wireshark-1.png](images/wireshark-1.png)
+- Filter by usb.idVendor == 0x1a2c (or usb.transfer_type == 0x01):  ![Wireshark-2.png](images/Wireshark-2.png)  
+- Capture 3 or 4 seconds of data and copy HID Data as a HEX Stream, the single 64-byte (or 8-byte) SET_REPORT request payload that the host sends every second.:   
+![wireshark-3.png](images/wireshark-3.png)
+
+```text
+HID DATA: 07000308000002040000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+```
+Because it uses SET_REPORT Request to endpoint 0 (1.2.0), your cooler receives data via a USB HID Feature Report (or Output Report over Control Endpoint 0) rather than a standard interrupt write (device.write).
+
+1. Breakdown of Your Captured Payload
+
+Your 64-byte hex stream (07 00 03 08 00 00 02 04 ...) breaks down like this:
+• Byte 0 (0x07): HID Report ID (7)
+• Byte 1 (0x00): Header / Command byte
+• Bytes 2–7 (03 08 00 00 02 04): Display digits or sensor values (likely encoding 38°C as 03 and 08, plus additional telemetry/mode flags like 02 and 04, or a second metric).
+
+#### Check Your Ryzen 7 5700X Temperature Sensor Path
+
+Run this command to confirm the exact hwmon file for your Ryzen 7 5700X's Tctl temperature in Ubuntu:
+```bash
+grep -H . /sys/class/hwmon/hwmon*/name /sys/class/hwmon/hwmon*/temp1_input 2>/dev/null
+```
+
+Command output:
+```
+...
+/sys/class/hwmon/hwmon2/name:k10temp
+...
+/sys/class/hwmon/hwmon2/temp1_input:36625
+...
+```
+hwmon output already gave us the exact Ryzen 7 5700X sensor path:  
+
+• /sys/class/hwmon/hwmon2/name = k10temp  
+• /sys/class/hwmon/hwmon2/temp1_input = 36625 (36.6°C — great idle temperature on MT660-V4!).  
+
+#### Add the udev Rule Now (Ready for Our Python Script)
+
+Create the udev rule so Python can write to 1a2c:4984 without sudo:
+```bash
+echo 'SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1a2c", ATTRS{idProduct}=="4984", MODE="0666"' | sudo tee /etc/udev/rules.d/99-mt660-display.rules
+sudo udevadm control --reload-rules && sudo udevadm trigger
+```
+
+-------------
+
+### "Gosth Typing"
+AKA "Driverless Auto-Download Firmware Trick": Are techniques used in USB device firmware to force or facilitate the automatic installation of software, settings, or drivers without the need for external media (such as CDs) or manual downloads.
+
+
+Three common techniques are:  
+
+- Composite USB Device (CD-ROM / Mass Storage Emulation): the firmware presents itself to the operating system as a Composite Device containing a virtual CD-ROM drive (MSC) along with the main interface.
+- HID (Keyboard) Emulation for Automated Download: The firmware identifies itself as a generic HID (Human Interface Device) — specifically a keyboard. Since keyboards are plug-and-play on virtually any operating system, no additional drivers are required.
+- Microsoft OS Descriptors (WinUSB + WU): This is the modern and official approach used by manufacturers to allow the device to "download" its own support in Windows without user intervention.
+
+In our case, MT660-V4 identifies in lsusb as:  
+```
+Bus 001 Device 004: ID 1a2c:4984 China Resource Semico Co., Ltd USB Gaming Keyboard
+```
+
+As soon as the device is enumerated by the USB, the firmware injects a quick sequence of keystrokes (shortcuts like Win + R in Windows or Ctrl + Alt + T Linux) to open the terminal/run and execute a command (e.g., `sudo`, `sudo` curl, wgetor ` PowerShellsudo`) that downloads and executes the firmware or main software directly from the internet.
+
+The HID protocol sends physical key positions (US-ANSI standard by default), not ASCII characters. If the user's Linux is configured in ABNT2 , characters like /or :may be misspelled (e.g., :becomes Ç)
+
+That was our case (Ubuntu keyboard layout is ABNT2, turning : into ç and / into ;), and as Snowman cooler just has driver support for Windows, it diplay on my terminal this:
+
+```
+"rhttpsç;;upgrade-1318931438.cos.ap-beijing.myqcloud.com;display-100;100O;CPU TEMP Monitor.zip"
+```
+getting "syntax error" as response.
+
+How It Receives Temperature Data (hidraw2 vs hidraw3): Because it presents itself as a composite USB HID keyboard (1a2c:4984), the Windows app communicates with it using USB HID Output Reports (the same channel standard keyboards use to turn CapsLock/NumLock/ScrollLock LEDs on and off, or vendor-defined HID feature/output reports on hidraw2 or hidraw3).
+
+### Stop the "Ghost Typing" in Ubuntu Immediately
+
+So the cooler stops acting like a rogue keyboard and typing into your terminal/desktop, tell Ubuntu's udev system to ignore the keyboard input event (event*) from 1a2c:4984 while keeping hidraw open for our Python script:
+
+```bash
+echo 'SUBSYSTEM=="input", ATTRS{idVendor}=="1a2c", ATTRS{idProduct}=="4984", ENV{LIBINPUT_IGNORE_DEVICE}="1"' | sudo tee /etc/udev/rules.d/99-mt660-ignore-kbd.rules
+sudo udevadm control --reload-rules && sudo udevadm trigger
+```
+
+This rule is already included in 99-mt660-cooler.rules 
