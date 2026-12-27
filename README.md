@@ -314,8 +314,8 @@ Look closely at that report_descriptor:
 
 • The hex bytes 05 01 09 06 are the textbook USB HID descriptor for a standard PC keyboard (8 modifier keys + 6 keycodes + 5 LEDs).  
 
-Many Chinese budget digital coolers (including Snowman's display-100) are programmed at the factory to emulate a USB HID Keyboard (1a2c:4984)
-See more details in [### "Gosth Typing"]
+Many Chinese budget digital coolers (including Snowman's display-100) are programmed at the factory to emulate a USB HID Keyboard (1a2c:4984).  
+See more details in [Ghost Typing](#gosth-typing)
 
 ### How We Control MT660-V4 in Ubuntu
 #### How the display-100 (1a2c:4984) Protocol Works
